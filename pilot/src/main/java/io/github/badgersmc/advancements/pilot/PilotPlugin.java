@@ -53,6 +53,26 @@ public final class PilotPlugin extends JavaPlugin implements ProjectionService {
         getLogger().info(
             "Projection-only pilot enabled. No default challenge trees or rewards are loaded."
         );
+        Objects.requireNonNull(getCommand("enthusia-export-catalogue")).setExecutor((sender, command, label, args) -> {
+            if (!(sender instanceof org.bukkit.command.ConsoleCommandSender)
+                || !getConfig().getBoolean("website.local-catalogue-export", false)) {
+                sender.sendMessage("Local catalogue export is disabled or requires the local server console.");
+                return true;
+            }
+            Map<String, Object> snapshot = websiteAchievements();
+            if (((List<?>) snapshot.get("items")).isEmpty()) {
+                sender.sendMessage("No registered provider definitions; no catalogue was exported."); return true;
+            }
+            try {
+                java.nio.file.Path directory = getDataFolder().toPath().resolve("website-export");
+                java.nio.file.Path output = PublicCatalogueFiles.write(directory, snapshot);
+                sender.sendMessage("Exported registered catalogue to " + output);
+            } catch (java.io.IOException error) {
+                getLogger().warning("Local catalogue export failed: " + error.getClass().getSimpleName());
+                sender.sendMessage("Local catalogue could not be saved.");
+            }
+            return true;
+        });
     }
 
     @Override
@@ -67,6 +87,31 @@ public final class PilotPlugin extends JavaPlugin implements ProjectionService {
         if (!Bukkit.isPrimaryThread()) throw new IllegalStateException(
             "Projection API requires the server thread"
         );
+    }
+
+    /** Additive public catalogue for the website bridge. Invoke on the server thread. */
+    public Map<String, Object> websiteAchievements() {
+        mainThread();
+        Map<String, List<Node>> definitions = new LinkedHashMap<>();
+        trees.forEach((namespace, tree) -> definitions.put(namespace, tree.registration().definitions()));
+        return PublicAchievementCatalog.build(definitions, java.time.Instant.now());
+    }
+
+    /** Opt-in requested loaded individuals only. Never loads users or grants/redeems anything. */
+    public Map<String, Object> websitePlayerAchievements(List<java.util.UUID> requested) {
+        mainThread();
+        if (!getConfig().getBoolean("website.public-player-completions", false))
+            throw new IllegalStateException("Public player completion export is disabled");
+        return PublicPlayerAchievements.build(requested, id -> {
+            Player player = Bukkit.getPlayer(id);
+            if (player == null || trees.isEmpty() || !ready(player)) return null;
+            List<String> completed = new java.util.ArrayList<>();
+            for (Tree tree : trees.values()) for (Node definition : tree.registration().definitions()) {
+                BaseAdvancement node = tree.nodes().get(definition.key());
+                if (node != null && node.isGranted(player)) completed.add(definition.title());
+            }
+            return new PublicPlayerAchievements.Completion(player.getName(), completed);
+        }, java.time.Instant.now());
     }
 
     @Override
@@ -303,6 +348,17 @@ public final class PilotPlugin extends JavaPlugin implements ProjectionService {
         Player player,
         String key
     ) {
+        celebrate(owner, namespace, player, key, true);
+    }
+
+    @Override
+    public void celebrate(
+        Plugin owner,
+        String namespace,
+        Player player,
+        String key,
+        boolean announce
+    ) {
         mainThread();
         Tree tree = ownedTree(owner, namespace);
         if (tree == null || !ready(player)) return;
@@ -310,6 +366,7 @@ public final class PilotPlugin extends JavaPlugin implements ProjectionService {
         if (node == null || !node.isGranted(player)) return;
         var toastFrame = LastWatchToastPolicy.toastFrame(namespace, key, node.getDisplay().getFrame());
         LastWatchToastPolicy.show(node, player, AdvancementUtils::displayToast, toastFrame);
+        if (!announce) return;
         if (
             Boolean.FALSE.equals(
                 player

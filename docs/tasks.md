@@ -1,5 +1,7 @@
 # Tasks — CustomAdvancements Plugin
 
+- [ ] EA-WEBSITE-CATALOG (REQ-PILOT-WEB-CATALOG-001, REQ-PILOT-WEB-COMPLETIONS-002): Catalogue and opt-in individual projection carried onto main `296ed5e`; 51 pilot Maven tests passed locally. Review actual UAA runtime compatibility, bridge integration, network pin and a production-equivalent isolated scenario before deployment. Player completion bridge integration remains outstanding. See `docs/WEBSITE-CATALOG.md`.
+
 - [x] EA-KOTH-RETIRE (REQ-KOTH-RETIRE): Removed AxKoth build repository/API and capture listener; stored requirement tokens/layouts remain parseable, with retired progress, administrative grants and reward payloads blocked. Verified eKOTH projection remains unchanged. SPEAR helpers are absent; this manual record is authoritative. Prove: 19 targeted cases yielded exactly the two new progression/reward failures before implementation. Refine: clean renderer test/shadowJar and dependency report passed with 53 cases, zero failures and no Ax dependencies; existing saved tree parsing is covered. Exact-head hosted CI, canonical network pin and deferred server acceptance remain separate gates. No server changes or player-data migration.
 
 > Version: 1.0 | Last Updated: 2026-04-02
@@ -682,3 +684,4 @@ P1-T1 (Gradle)
 - [x] REQ-PILOT-HOVER-001: prove real UAA display emits raw code text; parsed component title/hover adapter, regression and canonical pilot build; reviewable PR and native TEST acceptance pending. No EARS/state helpers available.
 
 - [x] REQ-PILOT-WATCHER-BRACKETS-002: namespace/key scoped bracket palette follows the Watcher title; regression covers all three keys, goal/challenge frames, unchanged bracket characters, source component immutability, click events, unrelated providers/nodes and missing title fallback. Existing hover/DTO/projection tests retained. TEST artifact is unmerged; player acceptance remains separate.
+- [x] REQ-PILOT-QUIET-CELEBRATION-001: `celebrate(owner, namespace, player, key, announce)` as an interface default that delegates to the four-argument call, overridden by the pilot to show the toast and stop before chat and Discord when `announce` is false. Version 1.0.0-pilot.7. Test failed first (method absent), then 3/3; pilot suite 57 tests, 0 failures. Providers built against pilot.6 are unaffected; EnthusiaTags looks the method up at runtime so it also runs on older pilots.

@@ -256,3 +256,12 @@ WHEN a provider title or description contains legacy RGB or formatting codes THE
 
 ### REQ-PILOT-WATCHER-BRACKETS-002
 WHEN announcing holidays:seen_the_watcher, holidays:dont_blink or holidays:forgotten_melody THE SYSTEM SHALL retain the bracket characters and colour the frame-coloured announcement components using the Watcher title colour, preserving explicit title/description colours, hover and click events and shared display data. Other advancements SHALL retain the existing frame-colour mapping. Missing title data SHALL retain the existing mapping.
+
+### REQ-PILOT-WEB-CATALOG-001
+WHEN the bridge requests a public catalogue on the server thread THE SYSTEM SHALL return only currently registered provider definitions, without granting advancements or inventing rewards or completion totals.
+
+### REQ-PILOT-WEB-COMPLETIONS-002
+WHERE public player completion export is enabled WHEN bounded individual UUIDs are requested THE SYSTEM SHALL return only already-loaded online players with individual progression; offline, unknown and shared-team players SHALL remain unknown, and the export SHALL NOT grant or load progression.
+
+### REQ-PILOT-QUIET-CELEBRATION-001
+WHEN a provider celebrates a granted node with announcement disabled THE SYSTEM SHALL show that player's completion toast exactly as a normal celebration would, and SHALL NOT send the chat announcement to any player or post a Discord announcement. Ownership, readiness and granted checks SHALL be identical to a normal celebration, a celebration with announcement enabled SHALL behave exactly as the existing four-argument call, and providers built against the earlier API SHALL keep working unchanged.
